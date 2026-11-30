@@ -116,7 +116,7 @@ foglalasInit()
     </header>
 
     <main>
-        <Rooms />
+        <Rooms :szobak="szobak" :foglalasok="foglalasok" />
         <NewReservation />
     </main>
     <footer>
