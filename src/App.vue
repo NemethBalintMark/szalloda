@@ -20,7 +20,7 @@ const init = () => {
 
 const foglalasInit = () => {
     for (let i = 0; i < FoglalasData.length; i++) {
-        foglalasok.value.push(new Foglalas(Math.floor(Math.random(500)), FoglalasData[i].nev, FoglalasData[i].szoabszam, FoglalasData[i].erkezesDatuma, FoglalasData[i].tavozasDatuma, FoglalasData[i].vendegekSzama))
+        foglalasok.value.push(new Foglalas(Math.floor(Math.random(500)), FoglalasData[i].nev, FoglalasData[i].szobaszam, FoglalasData[i].erkezesDatuma, FoglalasData[i].tavozasDatuma, FoglalasData[i].vendegekSzama))
 
     }
 }
