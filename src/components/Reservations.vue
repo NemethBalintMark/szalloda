@@ -1,5 +1,40 @@
-<script setup>
 
+<script setup>
+import { ref, computed } from 'vue'
+
+const props = defineProps({
+    foglalasok: {
+        type: Array,
+        required: true
+    }
+})
+
+const kereses = ref('')
+
+// Keresés vendégnév alapján
+const szurtFoglalasok = computed(() => {
+    const keresettNev = kereses.value.trim().toLowerCase()
+
+    return props.foglalasok
+        .filter(foglalas => {
+            return foglalas.getNev()
+                .toLowerCase()
+                .includes(keresettNev)
+        })
+        .sort((a, b) => {
+            return a.getErkezesDatuma()
+                .localeCompare(b.getErkezesDatuma())
+        })
+})
+
+// Dátum formázása
+const datumFormazas = (datum) => {
+    if (!datum) return ''
+
+    const [ev, honap, nap] = datum.split('.')
+
+    return `${ev}. ${Number(honap)}. ${Number(nap)}.`
+}
 </script>
 
 <template>
@@ -7,17 +42,28 @@
         <div class="container">
             <p class="eyebrow">Nyilvántartás</p>
             <h2>Aktív foglalások</h2>
+
             <div class="row">
                 <div class="col-lg-6">
-                    <p class="subtitle">Érkezési dátum szerint rendezve.</p>
+                    <p class="subtitle">
+                        Érkezési dátum szerint rendezve.
+                    </p>
                 </div>
+
                 <div class="col-lg-6 mb-5">
                     <div class="position-relative">
                         <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
-                        <input type="text" class="form-control ps-5 py-2" placeholder="Keresés vendégnév alapján...">
+
+                        <input
+                            v-model="kereses"
+                            type="text"
+                            class="form-control ps-5 py-2"
+                            placeholder="Keresés vendégnév alapján..."
+                        >
                     </div>
                 </div>
             </div>
+
             <div class="table-card shadow-sm">
                 <div class="table-responsive">
                     <table class="table align-middle mb-0 custom-table">
@@ -28,34 +74,65 @@
                                 <th>Szoba</th>
                                 <th>Időszak</th>
                                 <th>Fő</th>
-                                <th class="text-end pe-4">Műveletek</th>
                             </tr>
                         </thead>
+
                         <tbody>
-                            <tr>
-                                <td class="ps-4 fw-bold id-col">#1001</td>
-                                <td class="fw-bold text-dark">Kovács Anna</td>
+                            <tr
+                                v-for="foglalas in szurtFoglalasok"
+                                :key="foglalas.getFoglalasAzonosito()"
+                            >
+                                <td class="ps-4 fw-bold id-col">
+                                    #{{ foglalas.getFoglalasAzonosito() }}
+                                </td>
+
+                                <td class="fw-bold text-dark">
+                                    {{ foglalas.getNev() }}
+                                </td>
+
                                 <td>
-                                    <div class="fw-medium text-dark">101</div>
-                                    <div class="room-type">Egyágyas</div>
+                                    <div class="fw-medium text-dark">
+                                        {{ foglalas.getSzobaszam() }}
+                                    </div>
                                 </td>
+
                                 <td class="text-dark">
-                                    2026. dec. 2. <span class="text-muted mx-1">&rarr;</span> 2026. dec. 5.
+                                    {{ datumFormazas(foglalas.getErkezesDatuma()) }}
+
+                                    <span class="text-muted mx-1">
+                                        &rarr;
+                                    </span>
+
+                                    {{ datumFormazas(foglalas.getTavozasDatuma()) }}
                                 </td>
-                                <td class="text-dark">1</td>
-                                <td class="text-end pe-4">
-                                    <button class="btn btn-outline-primary btn-action me-2" title="Szerkesztés">
-                                        <i class="bi bi-pencil"></i>
-                                    </button>
-                                    <button class="btn btn-outline-danger btn-action" title="Törlés">
-                                        <i class="bi bi-trash"></i>
-                                    </button>
+
+                                <td class="text-dark">
+                                    {{ foglalas.getVendegekSzama() }}
+                                </td>
+                            </tr>
+
+                            <tr v-if="szurtFoglalasok.length === 0">
+                                <td colspan="5" class="text-center py-5">
+                                    <i class="bi bi-search fs-3 text-muted"></i>
+
+                                    <h5 class="mt-3">
+                                        Nem található foglalás
+                                    </h5>
+
+                                    <p class="text-muted mb-0">
+                                        Próbáljon másik vendégnevet keresni.
+                                    </p>
                                 </td>
                             </tr>
                         </tbody>
                     </table>
                 </div>
             </div>
+
+            <p class="text-muted mt-3">
+                Megjelenített foglalások: {{ szurtFoglalasok.length }}
+                / {{ foglalasok.length }}
+            </p>
         </div>
     </section>
 </template>
@@ -65,9 +142,6 @@
     font-size: 16px;
     font-weight: 700;
     color: #205e50;
-}
-
-.eyebrow, th {
     text-transform: uppercase;
 }
 
@@ -110,21 +184,5 @@
 
 .id-col {
     color: #205e50;
-}
-
-.room-type {
-    font-size: 13px;
-    color: #8898aa;
-}
-
-.btn-action {
-    width: 34px;
-    height: 34px;
-    padding: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 6px;
-    font-size: 14px;
 }
 </style>

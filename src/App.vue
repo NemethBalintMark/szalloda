@@ -20,7 +20,7 @@ const init = () => {
 
 const foglalasInit = () => {
     for (let i = 0; i < FoglalasData.length; i++) {
-        foglalasok.value.push(new Foglalas(Math.floor(Math.random(500)), FoglalasData[i].nev, FoglalasData[i].szoabszam, FoglalasData[i].erkezesDatuma, FoglalasData[i].tavozasDatuma, FoglalasData[i].vendegekSzama))
+        foglalasok.value.push(new Foglalas(100+i, FoglalasData[i].nev, FoglalasData[i].szoabszam, FoglalasData[i].erkezesDatuma, FoglalasData[i].tavozasDatuma, FoglalasData[i].vendegekSzama))
 
     }
 }
@@ -140,7 +140,7 @@ foglalasInit()
     <main>
         <Rooms :szobak="szobak" :foglalasok="foglalasok" />
         <NewReservation :szobak="szobak" :foglalasok="foglalasok" />
-        <Reservations />
+        <Reservations :foglalasok="foglalasok" />
     </main>
     <footer class="py-3 mt-5">
         <div class="container d-flex justify-content-between pt-3">
