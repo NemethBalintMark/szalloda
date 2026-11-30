@@ -5,6 +5,7 @@ import Room from './classes/Room';
 import { computed, ref } from 'vue';
 import { FoglalasData } from './data/FoglalasData.js';
 import Foglalas from './classes/Foglalas.js';
+import NewReservation from './components/NewReservation.vue';
 
 const szobak = ref([])
 const foglalasok = ref([])
@@ -116,6 +117,7 @@ foglalasInit()
 
     <main>
         <Rooms />
+        <NewReservation />
     </main>
     <footer>
 
