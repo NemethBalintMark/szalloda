@@ -25,6 +25,14 @@ const foglalasInit = () => {
     }
 }
 
+const datumTisztitas = (datum) => {
+    if (!datum) return ''
+    return String(datum)
+        .replaceAll(' ', '')
+        .replace(/\.$/, '')
+        .replaceAll('.', '-')
+}
+
 
 const maiDatum = new Date().toLocaleDateString('sv-SE')
 
@@ -38,8 +46,8 @@ const szabadSzobakSzama = computed(() => {
                 return false
             }
 
-            const erkezes = foglalas.getErkezesDatuma().replaceAll('.', '-')
-            const tavozas = foglalas.getTavozasDatuma().replaceAll('.', '-')
+            const erkezes = datumTisztitas(foglalas.getErkezesDatuma())
+            const tavozas = datumTisztitas(foglalas.getTavozasDatuma())
 
             return maiDatum >= erkezes && maiDatum < tavozas
         })

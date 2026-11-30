@@ -30,8 +30,10 @@ const szobatipusok = computed(() => {
 
 const datumAtalakitas = (datum) => {
     if (!datum) return ''
-
-    return datum.replaceAll('.', '-')
+    return String(datum)
+        .replaceAll(' ', '')
+        .replace(/\.$/, '')
+        .replaceAll('.', '-')
 }
 
 
