@@ -3,7 +3,7 @@
 </script>
 
 <template>
-    <section class="mt-5">
+    <section class="mt-5" id="res">
         <div class="container">
             <p class="eyebrow">Nyilvántartás</p>
             <h2>Aktív foglalások</h2>

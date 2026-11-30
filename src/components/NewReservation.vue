@@ -157,7 +157,7 @@ const foglalas = () => {
 </script>
 
 <template>
-    <section class="mt-5">
+    <section class="mt-5" id="new">
         <div class="container">
             <div class="row align-items-center gy-4">
 
