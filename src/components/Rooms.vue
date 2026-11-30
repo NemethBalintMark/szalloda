@@ -115,7 +115,7 @@ const szabadSzobakSzama = computed(() => {
 
             <h2>Szobák elérhetősége</h2>
 
-            <p class="subtitle"> Válasszon időszakot a pontos foglalás megtekintéséhez. </p>
+            <p class="subtitle"> Válasszon időszakot a pontos foglalás megtekintéséhez.</p>
 
 
             <form class="mt-5" @submit.prevent>

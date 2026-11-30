@@ -6,6 +6,7 @@ import { computed, ref } from 'vue';
 import { FoglalasData } from './data/FoglalasData.js';
 import Foglalas from './classes/Foglalas.js';
 import NewReservation from './components/NewReservation.vue';
+import Reservations from './components/Reservations.vue';
 
 const szobak = ref([])
 const foglalasok = ref([])
@@ -118,14 +119,22 @@ foglalasInit()
     <main>
         <Rooms :szobak="szobak" :foglalasok="foglalasok" />
         <NewReservation />
+        <Reservations />
     </main>
-    <footer>
-
+    <footer class="py-3 mt-5">
+        <div class="container d-flex justify-content-between pt-3">
+            <p>&copy; 2026 Harmónia Hotel</p>
+            <p>Recepciós foglaláskezelő</p>
+        </div>
     </footer>
 </template>
 
 <style scoped>
-.main-header {
+footer {
+    color: #9c9b9b;
+}
+
+.main-header, footer {
     background: #005300;
 }
 
