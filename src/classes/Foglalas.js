@@ -7,6 +7,14 @@ export default class Foglalas{
     #vendegekSzama
 
     constructor(foglalasAzonosito, nev, szobaszam, erkezesDatuma, tavozasDatuma, vendegekSzama){
+        this.setFoglalasAzonosito(foglalasAzonosito)
+    this.setNev(nev)
+    this.setSzobaszam(szobaszam)
+    this.setErkezesDatuma(erkezesDatuma)
+    this.setTavozasDatuma(tavozasDatuma)
+    this.setVendegekSzama(vendegekSzama)
+
+
         this.setFoglalasAzonosito = this.setFoglalasAzonosito.bind(this)
         this.setNev = this.setNev.bind(this)
         this.setSzobaszam = this.setSzobaszam.bind(this)

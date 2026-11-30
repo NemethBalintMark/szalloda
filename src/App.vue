@@ -90,11 +90,11 @@ foglalasInit()
                     </div>
 
                     <div class="col-lg-6">
-                        <div class="stats-container">
-
-                            <div class="stat-item">
-                                <h3>{{ szobak.length }}</h3>
-                                <span>Összes szoba</span>
+                        <div class="atlatszoHatter">
+                            <div class="d-flex justify-content-center flex-end">
+                                <p>{{ szobak.length }} <br> szoba</p>
+                                <p>{{ foglalasok.length }} <br> foglalás</p>
+                                <p>{{ szobak.length - foglalasok.length }} <br> szabad most</p>
                             </div>
 
                             <div class="stat-item">
@@ -116,7 +116,7 @@ foglalasInit()
     </header>
 
     <main>
-        <Rooms />
+        <Rooms :szobak="szobak" :foglalasok="foglalasok" />
         <NewReservation />
     </main>
     <footer>

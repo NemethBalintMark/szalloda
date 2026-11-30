@@ -1,88 +1,249 @@
 <script setup>
+import { ref, computed } from 'vue'
+
+const props = defineProps({
+    szobak: {
+        type: Array,
+        required: true
+    },
+    foglalasok: {
+        type: Array,
+        required: true
+    }
+})
+
+const erkezes = ref('')
+const tavozas = ref('')
+const szobatipus = ref('Mindegyik')
+const csakSzabad = ref(false)
+
+
+const szobatipusok = computed(() => {
+    return [
+        'Mindegyik',
+        ...new Set(
+            props.szobak.map(szoba => szoba.getSzobatipus())
+        )
+    ]
+})
+
+
+const datumAtalakitas = (datum) => {
+    if (!datum) return ''
+
+    return datum.replaceAll('.', '-')
+}
+
+
+const szobaFoglalt = (szoba) => {
+    if (!erkezes.value || !tavozas.value) return false
+    return props.foglalasok.some(foglalas => {
+
+
+        if (
+            String(foglalas.getSzobaszam()) !==
+            String(szoba.getSzobaszam())
+        ) {
+            return false
+        }
+
+        const foglalasErkezes = datumAtalakitas(
+            foglalas.getErkezesDatuma()
+        )
+
+        const foglalasTavozas = datumAtalakitas(
+            foglalas.getTavozasDatuma()
+        )
+
+
+        return (
+            erkezes.value < foglalasTavozas &&
+            tavozas.value > foglalasErkezes
+        )
+    })
+}
+
+
+const ervenyesIdoszak = computed(() => {
+    return (
+        erkezes.value &&
+        tavozas.value &&
+        tavozas.value > erkezes.value
+    )
+})
+
+
+const szurtSzobak = computed(() => {
+    return props.szobak.filter(szoba => {
+        if (
+            szobatipus.value !== 'Mindegyik' &&
+            szoba.getSzobatipus() !== szobatipus.value
+        ) {
+            return false
+        }
+
+
+        if (
+            csakSzabad.value &&
+            ervenyesIdoszak.value &&
+            szobaFoglalt(szoba)
+        ) {
+            return false
+        }
+        return true
+    })
+})
+
+
+const szabadSzobakSzama = computed(() => {
+
+    if (!ervenyesIdoszak.value) {
+        return props.szobak.length
+    }
+
+    return props.szobak.filter(szoba => {
+        return !szobaFoglalt(szoba)
+    }).length
+})
 
 </script>
 
 <template>
     <section class="mt-5" id="rooms">
         <div class="container">
-            <p class="eyebrow">
-                Áttekintés
-            </p>
+            <p class="eyebrow">Áttekintés</p>
+
             <h2>Szobák elérhetősége</h2>
-            <p class="subtitle">Válasszon időszakot a pontos foglalás megtekintéséhez.</p>
-            <div class="row">
-                <div class="col-lg-12">
 
-                    <form class="filter-form mt-5">
-                        <div class="row g-3 align-items-end">
+            <p class="subtitle"> Válasszon időszakot a pontos foglalás megtekintéséhez. </p>
 
-                            <div class="col-12 col-md-6 col-lg-3">
-                                <label class="form-label">Érkezés</label>
-                                <input type="date" class="form-control">
-                            </div>
 
-                            <div class="col-12 col-md-6 col-lg-3">
-                                <label class="form-label">Távozás</label>
-                                <input type="date" class="form-control">
-                            </div>
+            <form class="mt-5" @submit.prevent>
+                <div class="filter-container">
+                    <div class="filter-item">
+                        <label>Érkezés</label>
+                        <input type="date" class="form-control py-2" v-model="erkezes" :max="tavozas || undefined">
+                    </div>
 
-                            <div class="col-12 col-md-6 col-lg-3">
-                                <label class="form-label">Szobatípus</label>
-                                <select class="form-select">
-                                    <option selected>Mindegyik</option>
-                                    <option value="1">Egyágyas</option>
-                                    <option value="2">Kétágyas</option>
-                                    <option value="3">Lakosztály</option>
-                                </select>
-                            </div>
 
-                            <div class="col-12 col-md-6 col-lg-3">
-                                <div class="form-check form-switch filter-switch">
-                                    <input class="form-check-input" type="checkbox" role="switch" id="availableRooms">
-                                    <label class="form-check-label" for="availableRooms">
-                                        Csak szabad szobák
-                                    </label>
-                                </div>
-                            </div>
+                    <div class="filter-item">
+                        <label>Távozás</label>
+                        <input type="date" class="form-control py-2" v-model="tavozas" :min="erkezes || undefined">
+                    </div>
 
+
+                    <div class="filter-item">
+                        <label>Szobatípus</label>
+                        <select class="form-select py-2" v-model="szobatipus">
+                            <option v-for="tipus in szobatipusok" :key="tipus" :value="tipus">
+                                {{ tipus }}
+                            </option>
+                        </select>
+                    </div>
+
+
+                    <div class="filter-switch">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" role="switch" id="csakSzabad"
+                                v-model="csakSzabad">
+
+                            <label class="form-check-label" for="csakSzabad">
+                                Csak szabad szobák
+                            </label>
                         </div>
-                    </form>
+                    </div>
+                   
 
                 </div>
+            </form>
+
+
+            <div class="availability-info mt-4" v-if="ervenyesIdoszak">
+                <span>
+                    <i class="bi bi-door-open"></i>
+                    {{ szabadSzobakSzama }} szabad szoba
+                </span>
             </div>
-            <div class="mt-5">
-                <div class="room-card">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div class="room-icon">
-                            <i class="bi bi-person"></i>
+
+
+            <div v-if="erkezes && tavozas && !ervenyesIdoszak" class="alert alert-warning mt-4"> A távozás dátumának későbbinek kell lennie az érkezés dátumánál! </div>
+
+
+            <div class="row mt-4 g-4">
+                <div class="col-xl-3 col-lg-4 col-md-6" v-for="szoba in szurtSzobak" :key="szoba.getSzobaszam()">
+                    <div class="room-card" :class="{
+                        'room-occupied':
+                            ervenyesIdoszak &&
+                            szobaFoglalt(szoba)
+                    }">
+
+
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="room-icon">
+                                <i class="bi bi-door-closed"></i>
+                            </div>
+
+                            <span class="room-status" :class="{
+                                'status-free':
+                                    !ervenyesIdoszak ||
+                                    !szobaFoglalt(szoba),
+
+                                'status-occupied':
+                                    ervenyesIdoszak &&
+                                    szobaFoglalt(szoba)
+                            }">
+                                <i class="bi bi-circle-fill"></i>
+                                {{
+                                    !ervenyesIdoszak
+                                        ? 'Válasszon időszakot'
+                                        : szobaFoglalt(szoba)
+                                            ? 'Foglalt'
+                                            : 'Szabad'
+                                }}
+                            </span>
                         </div>
 
-                        <span class="room-status">
-                            <i class="bi bi-circle-fill"></i>
-                            Szabad
-                        </span>
-                    </div>
-                    <div class="room-category">
-                        EGYÁGYAS
-                    </div>
 
-                    <h5 class="room-title">
-                        101. szoba
-                    </h5>
-                    <div class="room-info d-flex justify-content-between align-items-center">
-                        <span>
-                            <i class="bi bi-people"></i>
-                            1 fő
-                        </span>
+                        <div class="room-category">
+                            {{ szoba.getSzobatipus() }}
+                        </div>
 
-                        <span class="room-price">
-                            18 900 Ft / éj
-                        </span>
+
+                        <h5 class="room-title">
+                            {{ szoba.getSzobaszam() }}. szoba
+                        </h5>
+
+
+                        <div class="room-info">
+                            <span>
+                                <i class="bi bi-people"></i>
+                                {{ szoba.getFerohely() }} fő
+                            </span>
+
+                            <span class="room-price">
+                                {{
+                                    Number(
+                                        szoba.getEjszakaAr()
+                                    ).toLocaleString('hu-HU')
+                                }} Ft / éj </span>
+                        </div>
+
+                        <button class="room-button" :disabled="!ervenyesIdoszak || szobaFoglalt(szoba)">
+                            {{
+                                !ervenyesIdoszak
+                                    ? 'Válasszon időszakot'
+                                    : szobaFoglalt(szoba)
+                                        ? 'Jelenleg foglalt'
+                                        : 'Szoba foglalása'
+                            }}
+
+                        </button>
                     </div>
-                    <button class="room-button">
-                        Szoba foglalása
-                    </button>
-
+                </div>
+                <div v-if="szurtSzobak.length === 0" class="col-12 text-center no-results">
+                    <i class="bi bi-search"></i>
+                    <h5>Nem található szoba</h5>
+                    <p> Próbáljon meg másik időszakot vagy szobatípust választani.</p>
                 </div>
             </div>
         </div>
@@ -94,17 +255,21 @@
     text-transform: uppercase;
     font-size: 16px;
     font-weight: 700;
+    color: #205e50;
 }
 
-.subtitle,
-.eyebrow,
-form label {
+.subtitle {
     color: #5f5f5f;
 }
 
-.filter-form {
-    border: 1px solid #e2e8e4;
-    padding: 30px;
+h2 {
+    color: #172c3e;
+    font-weight: 600;
+}
+
+form {
+    border: 1px solid #ccc;
+    padding: 30px 40px;
     border-radius: 20px;
     background: #fff;
 }
@@ -149,15 +314,66 @@ form label {
     white-space: nowrap;
 }
 
-.room-card {
+.filter-container {
+    display: flex;
+    align-items: end;
+    gap: 25px;
+    flex-wrap: wrap;
+}
+
+.filter-item {
+    display: flex;
+    flex-direction: column;
+    min-width: 180px;
+    flex: 1;
+}
+
+.filter-item label {
+    padding-bottom: 12px;
+    font-weight: 500;
+    color: rgb(0, 83, 0);
+}
+
+.filter-item input,
+.filter-item select {
     width: 100%;
-    max-width: 270px;
+}
+
+.filter-switch {
+    padding-bottom: 10px;
+}
+
+.form-check-label {
+    color: #205e50;
+    font-weight: 500;
+}
+
+.availability-info {
+    background: #e8f2ee;
+    color: #205e50;
+    padding: 15px 20px;
+    border-radius: 10px;
+    font-weight: 600;
+}
+
+.room-card {
+    height: 100%;
     background: #fff;
     border: 1px solid #e1e9e5;
     border-top: 3px solid #379e7d;
     border-radius: 15px;
-    padding: 13px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+    padding: 18px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    transition: .2s;
+}
+
+.room-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+}
+
+.room-occupied {
+    border-top-color: #dc5959;
 }
 
 .room-icon {
@@ -169,15 +385,13 @@ form label {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 17px;
+    font-size: 18px;
 }
 
 .room-status {
-    background: #e5f4ee;
-    color: #24775e;
     font-size: 10px;
     font-weight: 600;
-    padding: 5px 10px;
+    padding: 6px 10px;
     border-radius: 20px;
 }
 
@@ -186,33 +400,46 @@ form label {
     margin-right: 3px;
 }
 
+.status-free {
+    background: #e5f4ee;
+    color: #24775e;
+}
+
+.status-occupied {
+    background: #fce8e8;
+    color: #bd4141;
+}
+
 .room-category {
     color: #dc923d;
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 1px;
-    margin-top: 12px;
-    margin-bottom: 3px;
+    margin-top: 15px;
+    margin-bottom: 5px;
 }
 
 .room-title {
     color: #172c3e;
-    font-size: 19px;
-    font-weight: 500;
+    font-size: 20px;
+    font-weight: 600;
     margin: 0;
 }
 
 .room-info {
-    margin-top: 13px;
-    margin-bottom: 14px;
-    font-size: 11px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 18px;
+    margin-bottom: 18px;
+    font-size: 12px;
     color: #637580;
+    gap: 5px;
 }
 
 .room-price {
-    color: #526c7b;
-    font-weight: 600;
-    font-size: 11px;
+    color: #205e50;
+    font-weight: 700;
 }
 
 .room-button {
@@ -220,14 +447,50 @@ form label {
     background: #205e50;
     color: white;
     border: none;
-    border-radius: 5px;
-    padding: 7px 10px;
+    border-radius: 6px;
+    padding: 9px 10px;
     font-size: 13px;
     transition: .2s;
 }
 
-.room-button:hover {
+.room-button:hover:not(:disabled) {
     background: #174a3e;
-    color: white;
+}
+
+.room-button:disabled {
+    background: #aaa;
+    cursor: not-allowed;
+}
+
+.no-results {
+    padding: 50px 20px;
+    color: #637580;
+}
+
+.no-results i {
+    font-size: 35px;
+    color: #205e50;
+}
+
+.no-results h5 {
+    margin-top: 15px;
+    color: #172c3e;
+}
+
+@media (max-width: 768px) {
+
+    .filter-container {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .filter-item {
+        width: 100%;
+    }
+
+    form {
+        padding: 20px;
+    }
+
 }
 </style>
