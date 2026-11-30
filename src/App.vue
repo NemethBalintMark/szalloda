@@ -54,12 +54,13 @@ init()
                 </div>
             </div>
         </nav>
-        <div class="container-fluid">
+        <div class="container-fluid pb-5">
             <div class="container">
                 <div class="row">
                     <div class="col-lg-6">
                         <span class="eyebrow"><i class="bi bi-sun"></i> Recepciós munkafelület</span>
                         <h1><span>Minden foglalás.</span> <br> <span>Egy helyen.</span></h1>
+                        <p class="mt-3 subtitle">Tekintse át a szobák állapotát, kezelje a vendégek foglalásait gyorsan és magabiztosan.</p>
                     </div>
                     <div class="col-lg-6"></div>
                 </div>
@@ -67,7 +68,7 @@ init()
         </div>
     </header>
     <main>
-
+        <Rooms />
     </main>
     <footer>
 
@@ -89,7 +90,8 @@ nav {
     background-color: rgb(0, 66, 0) !important;
 }
 
-nav a, h1 span:first-of-type {
+nav a,
+h1 span:first-of-type {
     color: #fff;
 }
 
@@ -112,5 +114,21 @@ header>div {
 h1 {
     margin-top: 30px;
     font-size: 50px;
+}
+
+h1 span {
+    font-family: "Lora", serif;
+    font-optical-sizing: auto;
+    font-weight: 400;
+    font-style: normal;
+}
+
+h1 span:last-of-type {
+    font-style: italic;
+    color: #e4cf10;
+}
+
+.subtitle {
+    color: #aaa;
 }
 </style>
