@@ -324,7 +324,12 @@ const foglalas = () => {
 .container {
     background-color: rgb(220, 146, 61, 0.2);
     padding: 30px;
-    border-radius: 15px;
+    border-radius: 20px;
+}
+
+ul li {
+    list-style-type: none;
+    margin-bottom: 10px;
 }
 
 ul {
