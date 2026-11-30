@@ -103,7 +103,7 @@ foglalasInit()
                             </div>
 
                             <div class="stat-item">
-                                <h3>8</h3>
+                                <h3>{{ szobak.length - foglalasok.length }}</h3>
                                 <span>Szabad szoba</span>
                             </div>
 
