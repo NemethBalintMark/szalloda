@@ -3,14 +3,24 @@ import Rooms from './components/Rooms.vue';
 import { RoomsData } from './data/RoomsData';
 import Room from './classes/Room';
 import { computed, ref } from 'vue';
+import { FoglalasData } from './data/FoglalasData.js';
+import Foglalas from './classes/Foglalas.js';
 
 const szobak = ref([])
+const foglalasok = ref([])
 
 
 const init = () =>{
     for (let i = 0; i < RoomsData.length; i++) {
     szobak.value.push(new Room(RoomsData[i].szobaszam, RoomsData[i].szobatipus, RoomsData[i].ferohely, RoomsData[i].ejszakaAr))
 }
+}
+
+const foglalasInit = () => {
+    for (let i = 0; i < FoglalasData.length; i++) {
+       foglalasok.value.push(new Foglalas(Math.floor(Math.random(500))), FoglalasData[i].nev, FoglalasData[i].szoabszam, FoglalasData[i].erkezesDatuma, FoglalasData[i].tavozasDatuma, FoglalasData[i].vendegekSzama, )
+        
+    }
 }
 
 init()
