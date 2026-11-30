@@ -151,7 +151,8 @@ const szabadSzobakSzama = computed(() => {
                                 Csak szabad szobák
                             </label>
                         </div>
-                    </form>
+                    </div>
+                   
 
                 </div>
             </form>
