@@ -1,22 +1,183 @@
-<script setup>
 
+<script setup>
+import { ref, computed } from 'vue'
+import Foglalas from '../classes/Foglalas.js'
+
+const props = defineProps({
+    szobak: {
+        type: Array,
+        required: true
+    },
+    foglalasok: {
+        type: Array,
+        required: true
+    }
+})
+
+const nev = ref('')
+const szobaszam = ref('')
+const vendegek = ref(1)
+const erkezes = ref('')
+const tavozas = ref('')
+const uzenet = ref('')
+const sikeres = ref(false)
+
+// Dátumok egységesítése
+const datumAtalakitas = (datum) => {
+    if (!datum) return ''
+    return datum.replaceAll('.', '-')
+}
+
+// Dátum ellenőrzése
+const ervenyesDatum = computed(() => {
+    return (
+        erkezes.value &&
+        tavozas.value &&
+        tavozas.value > erkezes.value
+    )
+})
+
+// Szoba foglaltságának ellenőrzése
+const szobaFoglalt = (szoba) => {
+    if (!ervenyesDatum.value) return false
+
+    return props.foglalasok.some(foglalas => {
+        if (
+            String(foglalas.getSzobaszam()) !==
+            String(szoba.getSzobaszam())
+        ) {
+            return false
+        }
+
+        const foglalasErkezes = datumAtalakitas(
+            foglalas.getErkezesDatuma()
+        )
+
+        const foglalasTavozas = datumAtalakitas(
+            foglalas.getTavozasDatuma()
+        )
+
+        return (
+            erkezes.value < foglalasTavozas &&
+            tavozas.value > foglalasErkezes
+        )
+    })
+}
+
+// Csak az adott időszakban szabad szobák
+const szabadSzobak = computed(() => {
+    if (!ervenyesDatum.value) {
+        return props.szobak
+    }
+
+    return props.szobak.filter(szoba => !szobaFoglalt(szoba))
+})
+
+// Kiválasztott szoba
+const kivalasztottSzoba = computed(() => {
+    return props.szobak.find(
+        szoba => String(szoba.getSzobaszam()) === String(szobaszam.value)
+    )
+})
+
+// Foglalás rögzítése
+const foglalas = () => {
+    sikeres.value = false
+    uzenet.value = ''
+
+    // Kötelező mezők
+    if (!nev.value.trim() || !szobaszam.value ||
+        !erkezes.value || !tavozas.value) {
+        uzenet.value = 'Kérjük, töltsön ki minden mezőt!'
+        return
+    }
+
+    // Dátum ellenőrzése
+    if (!ervenyesDatum.value) {
+        uzenet.value = 'A távozás dátuma későbbi legyen az érkezésnél!'
+        return
+    }
+
+    // Vendégek száma
+    const letszam = Number(vendegek.value)
+
+    if (!Number.isInteger(letszam) || letszam < 1) {
+        uzenet.value = 'A vendégek száma legalább 1 legyen!'
+        return
+    }
+
+    if (!kivalasztottSzoba.value) {
+        uzenet.value = 'A kiválasztott szoba nem található!'
+        return
+    }
+
+    // Férőhely ellenőrzése
+    if (letszam > kivalasztottSzoba.value.getFerohely()) {
+        uzenet.value = `A szoba maximum ${kivalasztottSzoba.value.getFerohely()} fő elhelyezésére alkalmas!`
+        return
+    }
+
+    // Újra ellenőrizzük a foglaltságot
+    if (szobaFoglalt(kivalasztottSzoba.value)) {
+        uzenet.value = 'Ez a szoba már foglalt a kiválasztott időszakban!'
+        return
+    }
+
+    // Egyedi azonosító
+    const azonosito = props.foglalasok.length
+        ? Math.max(...props.foglalasok.map(f =>
+            Number(f.getFoglalasAzonosito()) || 0
+        )) + 1
+        : 1
+
+    // Új foglalás létrehozása
+    const ujFoglalas = new Foglalas(
+        azonosito,
+        nev.value.trim(),
+        szobaszam.value,
+        erkezes.value.replaceAll('-', '.'),
+        tavozas.value.replaceAll('-', '.'),
+        letszam
+    )
+
+    // Hozzáadás a közös reaktív tömbhöz
+    props.foglalasok.push(ujFoglalas)
+
+    // Sikeres visszajelzés
+    sikeres.value = true
+    uzenet.value = 'A foglalás sikeresen rögzítve!'
+
+    // Űrlap alaphelyzetbe állítása
+    nev.value = ''
+    szobaszam.value = ''
+    vendegek.value = 1
+    erkezes.value = ''
+    tavozas.value = ''
+}
 </script>
 
 <template>
     <section class="mt-5">
         <div class="container">
-            <div class="row">
+            <div class="row align-items-center gy-4">
+
                 <div class="col-lg-6">
                     <p class="eyebrow">Foglaláskezelés</p>
+
                     <h2>Érkezéstől a távozásig, egyszerűen.</h2>
-                    <p class="mt-3 subtitle">A rendszer automatikusan ellenőrzi a dátumakoat, a szoba kapacitását és az
-                        esetleges ütközéseket.</p>
+
+                    <p class="mt-3 subtitle">
+                        A rendszer automatikusan ellenőrzi a dátumokat,
+                        a szoba kapacitását és az esetleges ütközéseket.
+                    </p>
+
                     <ul>
                         <li><i class="bi bi-check-circle-fill"></i> Azonnali elérhetőség-ellenőrzés</li>
-                        <li><i class="bi bi-check-circle-fill"></i> Biztonságos módosítás</li>
-                        <li><i class="bi bi-check-circle-fill"></i> Egyértelmű visszajelzések</li>
+                        <li><i class="bi bi-check-circle-fill"></i> Férőhely ellenőrzése</li>
+                        <li><i class="bi bi-check-circle-fill"></i> Automatikus foglalásfrissítés</li>
                     </ul>
                 </div>
+
                 <div class="col-lg-6">
                     <div class="booking-card">
 
@@ -28,53 +189,119 @@
                             </p>
                         </div>
 
-                        <form>
+                        <form @submit.prevent="foglalas">
+
                             <div class="mb-4">
                                 <label class="form-label">Vendég neve</label>
 
-                                <div class="input-group d-flex flex-nowrap">
+                                <div class="input-group flex-nowrap">
                                     <span class="input-group-text">
                                         <i class="bi bi-person"></i>
                                     </span>
-                                    <input type="text" class="form-control" placeholder="pl. Kiss Júlia" required>
+
+                                    <input
+                                        v-model="nev"
+                                        type="text"
+                                        class="form-control"
+                                        placeholder="pl. Kiss Júlia"
+                                        required
+                                    >
                                 </div>
                             </div>
 
                             <div class="row g-3">
+
                                 <div class="col-12 col-md-7">
                                     <label class="form-label">Szoba</label>
-                                    <select class="form-select" required>
-                                        <option value="" selected disabled>
+
+                                    <select
+                                        v-model="szobaszam"
+                                        class="form-select"
+                                        required
+                                    >
+                                        <option value="" disabled>
                                             Válasszon szobát
                                         </option>
-                                        <option value="101">101. szoba</option>
-                                        <option value="102">102. szoba</option>
-                                        <option value="103">103. szoba</option>
+
+                                        <option
+                                            v-for="szoba in szabadSzobak"
+                                            :key="szoba.getSzobaszam()"
+                                            :value="String(szoba.getSzobaszam())"
+                                        >
+                                            {{ szoba.getSzobaszam() }}. szoba -
+                                            {{ szoba.getSzobatipus() }}
+                                        </option>
                                     </select>
+
+                                    <small v-if="ervenyesDatum && szabadSzobak.length === 0"
+                                        class="text-danger">
+                                        Nincs szabad szoba erre az időszakra.
+                                    </small>
                                 </div>
+
                                 <div class="col-12 col-md-5">
                                     <label class="form-label">Vendégek</label>
-                                    <input type="number" class="form-control" value="1" min="1" required>
+
+                                    <input
+                                        v-model.number="vendegek"
+                                        type="number"
+                                        class="form-control"
+                                        min="1"
+                                        :max="kivalasztottSzoba?.getFerohely() || undefined"
+                                        required
+                                    >
+
+                                    <small v-if="kivalasztottSzoba">
+                                        Maximum {{ kivalasztottSzoba.getFerohely() }} fő
+                                    </small>
                                 </div>
+
                                 <div class="col-12 col-md-6">
                                     <label class="form-label">Érkezés</label>
-                                    <input type="date" class="form-control" required>
+
+                                    <input
+                                        v-model="erkezes"
+                                        type="date"
+                                        class="form-control"
+                                        :max="tavozas || undefined"
+                                        required
+                                    >
                                 </div>
+
                                 <div class="col-12 col-md-6">
                                     <label class="form-label">Távozás</label>
-                                    <input type="date" class="form-control" required>
+
+                                    <input
+                                        v-model="tavozas"
+                                        type="date"
+                                        class="form-control"
+                                        :min="erkezes || undefined"
+                                        required
+                                    >
                                 </div>
 
                             </div>
-                            <button type="submit" class="booking-submit mt-4">
+
+                            <div
+                                v-if="uzenet"
+                                class="alert mt-4 mb-0"
+                                :class="sikeres ? 'alert-success' : 'alert-danger'"
+                            >
+                                {{ uzenet }}
+                            </div>
+
+                            <button
+                                type="submit"
+                                class="booking-submit mt-4"
+                            >
                                 <i class="bi bi-check-lg"></i>
                                 Foglalás rögzítése
                             </button>
 
                         </form>
-
                     </div>
                 </div>
+
             </div>
         </div>
     </section>
@@ -97,21 +324,23 @@
 .container {
     background-color: rgb(220, 146, 61, 0.2);
     padding: 30px;
-}
-
-ul li {
-    list-style-type: none;
-    margin-bottom: 10px;
+    border-radius: 15px;
 }
 
 ul {
     padding-left: 0;
+    margin-top: 25px;
+}
+
+ul li {
+    list-style: none;
+    margin-bottom: 10px;
 }
 
 ul li i {
     color: #004200;
+    margin-right: 8px;
 }
-
 
 .booking-card {
     background: #fff;
@@ -126,10 +355,6 @@ ul li i {
 }
 
 .booking-header .eyebrow {
-    color: #d99a48;
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 1.5px;
     margin-bottom: 5px;
 }
 
@@ -142,8 +367,7 @@ ul li i {
 
 .booking-subtitle {
     color: #78838a;
-    font-size: 16px;
-    margin-bottom: 0;
+    font-size: 14px;
 }
 
 .booking-card .form-label {
@@ -160,7 +384,7 @@ ul li i {
     border: 1px solid #d8e2dd;
     border-radius: 7px;
     color: #334155;
-    font-size: 16px;
+    font-size: 14px;
     padding: 10px 13px;
     box-shadow: none;
     width: 100%;
@@ -189,12 +413,12 @@ ul li i {
 
 .booking-submit {
     width: 100%;
-    min-height: 43px;
+    min-height: 45px;
     background: #205e50;
     color: #fff;
     border: none;
     border-radius: 7px;
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 600;
     transition: .2s;
 }
@@ -205,5 +429,15 @@ ul li i {
 
 .booking-submit i {
     margin-right: 5px;
+}
+
+@media (max-width: 576px) {
+    .booking-card {
+        padding: 20px;
+    }
+
+    .container {
+        padding: 20px;
+    }
 }
 </style>

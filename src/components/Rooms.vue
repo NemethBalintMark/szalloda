@@ -96,7 +96,6 @@ const szurtSzobak = computed(() => {
 
 
 const szabadSzobakSzama = computed(() => {
-
     if (!ervenyesIdoszak.value) {
         return props.szobak.length
     }

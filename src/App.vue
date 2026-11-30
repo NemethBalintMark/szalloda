@@ -24,6 +24,27 @@ const foglalasInit = () => {
     }
 }
 
+
+const maiDatum = new Date().toLocaleDateString('sv-SE')
+
+const szabadSzobakSzama = computed(() => {
+    return szobak.value.filter(szoba => {
+        return !foglalasok.value.some(foglalas => {
+            if (
+                String(foglalas.getSzobaszam()) !==
+                String(szoba.getSzobaszam())
+            ) {
+                return false
+            }
+
+            const erkezes = foglalas.getErkezesDatuma().replaceAll('.', '-')
+            const tavozas = foglalas.getTavozasDatuma().replaceAll('.', '-')
+
+            return maiDatum >= erkezes && maiDatum < tavozas
+        })
+    }).length
+})
+
 init()
 foglalasInit()
 </script>
@@ -103,7 +124,7 @@ foglalasInit()
                             </div>
 
                             <div class="stat-item">
-                                <h3>{{ szobak.length - foglalasok.length }}</h3>
+                                <h3>{{ szabadSzobakSzama }}</h3>
                                 <span>Szabad szoba</span>
                             </div>
 
@@ -117,7 +138,7 @@ foglalasInit()
 
     <main>
         <Rooms :szobak="szobak" :foglalasok="foglalasok" />
-        <NewReservation />
+        <NewReservation :szobak="szobak" :foglalasok="foglalasok" />
     </main>
     <footer>
 
