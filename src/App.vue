@@ -18,8 +18,16 @@ const init = () =>{
 
 const foglalasInit = () => {
     for (let i = 0; i < FoglalasData.length; i++) {
-       foglalasok.value.push(new Foglalas(Math.floor(Math.random(500)), FoglalasData[i].nev, FoglalasData[i].szoabszam, FoglalasData[i].erkezesDatuma, FoglalasData[i].tavozasDatuma, FoglalasData[i].vendegekSzama))
-        
+        foglalasok.value.push(
+            new Foglalas(
+                i + 1,
+                FoglalasData[i].nev,
+                FoglalasData[i].szoabszam,
+                FoglalasData[i].erkezesDatuma,
+                FoglalasData[i].tavozasDatuma,
+                FoglalasData[i].vendegekSzama
+            )
+        )
     }
 }
 
@@ -68,7 +76,7 @@ foglalasInit()
                             <div class="d-flex justify-content-center flex-end">
                                 <p>{{ szobak.length }} <br> szoba</p>
                                 <p>{{ foglalasok.length }} <br> foglalás</p>
-                                <p>8 <br> szabad most</p>
+                                <p>{{ szobak.length - foglalasok.length }} <br> szabad most</p>
                             </div>
                         </div>
                     </div>
@@ -77,7 +85,7 @@ foglalasInit()
         </div>
     </header>
     <main>
-        <Rooms />
+        <Rooms :szobak="szobak" :foglalasok="foglalasok" />
     </main>
     <footer>
 

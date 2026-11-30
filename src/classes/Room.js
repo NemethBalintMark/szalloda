@@ -15,6 +15,11 @@ export default class Room{
         this.setFerohely = this.setFerohely.bind(this)
         this.setEjszakaAr = this.setEjszakaAr.bind(this)
 
+        this.getSzobaszam = this.getSzobaszam.bind(this)
+        this.getSzobatipus = this.getSzobatipus.bind(this)
+        this.getFerohely = this.getFerohely.bind(this)
+        this.getEjszakaAr = this.getEjszakaAr.bind(this)
+
 
     }
 
