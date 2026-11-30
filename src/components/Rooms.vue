@@ -229,7 +229,7 @@ const szabadSzobakSzama = computed(() => {
                                 }} Ft / éj </span>
                         </div>
 
-                        <button class="room-button" :disabled="!ervenyesIdoszak || szobaFoglalt(szoba)">
+                        <a class="room-button" :disabled="!ervenyesIdoszak || szobaFoglalt(szoba)" href="#new">
                             {{
                                 !ervenyesIdoszak
                                     ? 'Válasszon időszakot'
@@ -238,7 +238,7 @@ const szabadSzobakSzama = computed(() => {
                                         : 'Szoba foglalása'
                             }}
 
-                        </button>
+                        </a>
                     </div>
                 </div>
                 <div v-if="szurtSzobak.length === 0" class="col-12 text-center no-results">
@@ -444,7 +444,8 @@ form {
 }
 
 .room-button {
-    width: 100%;
+    display: block;
+    width: 100% !important;
     background: #205e50;
     color: white;
     border: none;
@@ -452,6 +453,8 @@ form {
     padding: 9px 10px;
     font-size: 13px;
     transition: .2s;
+    text-decoration: none;
+    text-align: center;
 }
 
 .room-button:hover:not(:disabled) {
