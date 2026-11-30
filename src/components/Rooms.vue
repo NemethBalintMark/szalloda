@@ -10,33 +10,46 @@
             </p>
             <h2>Szobák elérhetősége</h2>
             <p class="subtitle">Válasszon időszakot a pontos foglalás megtekintéséhez.</p>
-            <form class="mt-5">
-                <div class="d-flex">
-                    <div class="d-flex flex-column me-5">
-                        <label class="pb-3">Érkezés</label>
-                        <input type="date" class="form-control py-2">
-                    </div>
-                    <div class="d-flex flex-column me-5">
-                        <label class="pb-3">Távozás</label>
-                        <input type="date" class="form-control py-2">
-                    </div>
-                    <div class="d-flex flex-column me-5">
-                        <label class="pb-3">Szobatípus</label>
-                        <select class="form-select">
-                            <option selected>Mindegyik</option>
-                            <option value="1">Egyágyas</option>
-                            <option value="2">Kétágyas</option>
-                            <option value="3">Lakosztály</option>
-                        </select>
-                    </div>
-                    <div class="d-flex mt-5">
-                        <div class="form-check form-switch">
-                            <input class="form-check-input" type="checkbox" role="switch">
-                            <label class="form-check-label">Csak szabad szobák</label>
+            <div class="row">
+                <div class="col-lg-12">
+
+                    <form class="filter-form mt-5">
+                        <div class="row g-3 align-items-end">
+
+                            <div class="col-12 col-md-6 col-lg-3">
+                                <label class="form-label">Érkezés</label>
+                                <input type="date" class="form-control">
+                            </div>
+
+                            <div class="col-12 col-md-6 col-lg-3">
+                                <label class="form-label">Távozás</label>
+                                <input type="date" class="form-control">
+                            </div>
+
+                            <div class="col-12 col-md-6 col-lg-3">
+                                <label class="form-label">Szobatípus</label>
+                                <select class="form-select">
+                                    <option selected>Mindegyik</option>
+                                    <option value="1">Egyágyas</option>
+                                    <option value="2">Kétágyas</option>
+                                    <option value="3">Lakosztály</option>
+                                </select>
+                            </div>
+
+                            <div class="col-12 col-md-6 col-lg-3">
+                                <div class="form-check form-switch filter-switch">
+                                    <input class="form-check-input" type="checkbox" role="switch" id="availableRooms">
+                                    <label class="form-check-label" for="availableRooms">
+                                        Csak szabad szobák
+                                    </label>
+                                </div>
+                            </div>
+
                         </div>
-                    </div>
+                    </form>
+
                 </div>
-            </form>
+            </div>
             <div class="mt-5">
                 <div class="room-card">
                     <div class="d-flex justify-content-between align-items-center">
@@ -89,23 +102,51 @@ form label {
     color: #5f5f5f;
 }
 
-form label {
-    font-weight: 500;
-    color: rgb(0, 83, 0);
-}
-
-input[type="date"] {
-    padding-right: 100px;
-}
-
-select {
-    padding-right: 200px;
-}
-
-form {
-    border: 1px solid #ccc;
-    padding: 30px 40px;
+.filter-form {
+    border: 1px solid #e2e8e4;
+    padding: 30px;
     border-radius: 20px;
+    background: #fff;
+}
+
+.filter-form label {
+    font-weight: 500;
+    color: #005300;
+    margin-bottom: 10px;
+}
+
+.filter-form .form-control,
+.filter-form .form-select {
+    min-height: 45px;
+    border-color: #dce4df;
+    border-radius: 8px;
+    font-size: 14px;
+    width: 100%;
+}
+
+.filter-form .form-control:focus,
+.filter-form .form-select:focus {
+    border-color: #379e7d;
+    box-shadow: 0 0 0 3px rgba(55, 158, 125, 0.12);
+}
+
+.filter-switch {
+    min-height: 45px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.filter-switch .form-check-input {
+    margin: 0;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.filter-switch .form-check-label {
+    margin: 0;
+    font-size: 14px;
+    white-space: nowrap;
 }
 
 .room-card {
