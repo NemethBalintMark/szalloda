@@ -18,12 +18,13 @@ const init = () =>{
 
 const foglalasInit = () => {
     for (let i = 0; i < FoglalasData.length; i++) {
-       foglalasok.value.push(new Foglalas(Math.floor(Math.random(500))), FoglalasData[i].nev, FoglalasData[i].szoabszam, FoglalasData[i].erkezesDatuma, FoglalasData[i].tavozasDatuma, FoglalasData[i].vendegekSzama, )
+       foglalasok.value.push(new Foglalas(Math.floor(Math.random(500)), FoglalasData[i].nev, FoglalasData[i].szoabszam, FoglalasData[i].erkezesDatuma, FoglalasData[i].tavozasDatuma, FoglalasData[i].vendegekSzama))
         
     }
 }
 
 init()
+foglalasInit()
 </script>
 
 <template>
@@ -62,7 +63,15 @@ init()
                         <h1><span>Minden foglalás.</span> <br> <span>Egy helyen.</span></h1>
                         <p class="mt-3 subtitle">Tekintse át a szobák állapotát, kezelje a vendégek foglalásait gyorsan és magabiztosan.</p>
                     </div>
-                    <div class="col-lg-6"></div>
+                    <div class="col-lg-6">
+                        <div class="atlatszoHatter">
+                            <div class="d-flex justify-content-center flex-end">
+                                <p>{{ szobak.length }} <br> szoba</p>
+                                <p>{{ foglalasok.length }} <br> foglalás</p>
+                                <p>8 <br> szabad most</p>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -131,4 +140,19 @@ h1 span:last-of-type {
 .subtitle {
     color: #aaa;
 }
+
+.atlatszoHatter {
+    background-color: rgba(255, 255, 255, 0.3);
+    border-radius: 10px;
+    padding: 20px;
+    margin-top: 30px;
+}
+
+.atlatszoHatter p {
+    font-size: 35px;
+    color: #ffffff;
+    margin-left: 50px;
+    text-align: center;
+}
+
 </style>
