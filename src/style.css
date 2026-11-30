@@ -8,3 +8,11 @@ body {
   font-size: 20px;
   line-height: 1.5;
 }
+
+h2 {
+    font-family: "Lora", serif;
+    font-optical-sizing: auto;
+    font-weight: 600;
+    font-style: normal;
+    font-size: 45px;
+}
