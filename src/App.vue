@@ -10,24 +10,16 @@ const szobak = ref([])
 const foglalasok = ref([])
 
 
-const init = () =>{
+const init = () => {
     for (let i = 0; i < RoomsData.length; i++) {
-    szobak.value.push(new Room(RoomsData[i].szobaszam, RoomsData[i].szobatipus, RoomsData[i].ferohely, RoomsData[i].ejszakaAr))
-}
+        szobak.value.push(new Room(RoomsData[i].szobaszam, RoomsData[i].szobatipus, RoomsData[i].ferohely, RoomsData[i].ejszakaAr))
+    }
 }
 
 const foglalasInit = () => {
     for (let i = 0; i < FoglalasData.length; i++) {
-        foglalasok.value.push(
-            new Foglalas(
-                i + 1,
-                FoglalasData[i].nev,
-                FoglalasData[i].szoabszam,
-                FoglalasData[i].erkezesDatuma,
-                FoglalasData[i].tavozasDatuma,
-                FoglalasData[i].vendegekSzama
-            )
-        )
+        foglalasok.value.push(new Foglalas(Math.floor(Math.random(500)), FoglalasData[i].nev, FoglalasData[i].szoabszam, FoglalasData[i].erkezesDatuma, FoglalasData[i].tavozasDatuma, FoglalasData[i].vendegekSzama))
+
     }
 }
 
@@ -36,41 +28,66 @@ foglalasInit()
 </script>
 
 <template>
-    <header>
-        <nav class="navbar navbar-expand-lg bg-body-tertiary p-3">
+
+    <header class="main-header">
+        <nav class="navbar navbar-expand-lg">
             <div class="container">
-                <div>
-                    <img src="./assets/logo.png" class="logo" alt="Logo" title="Logo">
-                    <a class="navbar-brand">Hotel</a>
-                </div>
+
+                <a class="navbar-brand d-flex align-items-center" href="#">
+                    <img src="./assets/logo.png" class="logo" alt="Hotel">
+                    <span>HOTEL</span>
+                </a>
+
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
                     data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
-                    aria-expanded="false" aria-label="Toggle navigation">
+                    aria-expanded="false" aria-label="Menü megnyitása">
                     <span class="navbar-toggler-icon"></span>
                 </button>
+
                 <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                    <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+                    <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
+
                         <li class="nav-item">
-                            <a class="nav-link" href="#">Szobák</a>
+                            <a class="nav-link active" href="#rooms">Szobák</a>
                         </li>
+
                         <li class="nav-item">
                             <a class="nav-link" href="#">Foglalások</a>
                         </li>
+
                         <li class="nav-item">
-                            <a class="btn btn-light ms-2 mt-1" href="#">+ Új foglalás</a>
+                            <a class="btn booking-btn" href="#">
+                                <i class="bi bi-plus-lg"></i>
+                                Új foglalás
+                            </a>
                         </li>
+
                     </ul>
                 </div>
             </div>
         </nav>
-        <div class="container-fluid pb-5">
+        <div class="hero-section">
             <div class="container">
-                <div class="row">
+                <div class="row align-items-center gy-5">
+
                     <div class="col-lg-6">
-                        <span class="eyebrow"><i class="bi bi-sun"></i> Recepciós munkafelület</span>
-                        <h1><span>Minden foglalás.</span> <br> <span>Egy helyen.</span></h1>
-                        <p class="mt-3 subtitle">Tekintse át a szobák állapotát, kezelje a vendégek foglalásait gyorsan és magabiztosan.</p>
+                        <span class="eyebrow">
+                            <i class="bi bi-sun"></i>
+                            Recepciós munkafelület
+                        </span>
+
+                        <h1>
+                            Minden foglalás.
+                            <br>
+                            <span>Egy helyen.</span>
+                        </h1>
+
+                        <p class="hero-subtitle">
+                            Tekintse át a szobák állapotát, kezelje a vendégek
+                            foglalásait gyorsan és magabiztosan.
+                        </p>
                     </div>
+
                     <div class="col-lg-6">
                         <div class="atlatszoHatter">
                             <div class="d-flex justify-content-center flex-end">
@@ -78,12 +95,25 @@ foglalasInit()
                                 <p>{{ foglalasok.length }} <br> foglalás</p>
                                 <p>{{ szobak.length - foglalasok.length }} <br> szabad most</p>
                             </div>
+
+                            <div class="stat-item">
+                                <h3>{{ foglalasok.length }}</h3>
+                                <span>Foglalás</span>
+                            </div>
+
+                            <div class="stat-item">
+                                <h3>8</h3>
+                                <span>Szabad szoba</span>
+                            </div>
+
                         </div>
                     </div>
+
                 </div>
             </div>
         </div>
     </header>
+
     <main>
         <Rooms :szobak="szobak" :foglalasok="foglalasok" />
     </main>
@@ -93,74 +123,135 @@ foglalasInit()
 </template>
 
 <style scoped>
+.main-header {
+    background: #005300;
+}
+
+.main-header .navbar {
+    background: #004200;
+    padding: 14px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
 .logo {
-    width: 50px;
-    margin-right: 20px;
+    width: 43px;
+    height: 43px;
+    object-fit: contain;
+    margin-right: 12px;
 }
 
 .navbar-brand {
-    text-transform: uppercase;
+    color: #fff !important;
     font-weight: 700;
+    letter-spacing: 2px;
+    font-size: 19px;
 }
 
-nav {
-    background-color: rgb(0, 66, 0) !important;
+.navbar-nav .nav-link {
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 14px;
+    transition: .2s;
 }
 
-nav a,
-h1 span:first-of-type {
+.navbar-nav .nav-link:hover,
+.navbar-nav .nav-link.active {
     color: #fff;
 }
 
-nav .btn {
-    color: #000;
+.booking-btn {
+    background: #f4f1e8;
+    color: #005300;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: .2s;
 }
 
-header>div {
-    padding-top: 80px;
-    background-color: rgb(0, 83, 0);
+.booking-btn:hover {
+    background: #e4cf10;
+    color: #003d00;
+}
+
+.navbar-toggler {
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.navbar-toggler:focus {
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.15);
+}
+
+.navbar-toggler-icon {
+    filter: brightness(0) invert(1);
+}
+
+.hero-section {
+    padding: 75px 0 90px;
+    background: linear-gradient(135deg, #005300, #003d25);
 }
 
 .eyebrow {
-    color: rgb(219, 143, 0);
-    font-size: 15px;
+    color: #e3b44e;
+    font-size: 13px;
     text-transform: uppercase;
-    font-weight: 600;
+    font-weight: 700;
+    letter-spacing: 1.5px;
 }
 
-h1 {
-    margin-top: 30px;
-    font-size: 50px;
+.eyebrow i {
+    margin-right: 5px;
 }
 
-h1 span {
-    font-family: "Lora", serif;
-    font-optical-sizing: auto;
+.hero-section h1 {
+    margin-top: 25px;
+    font-size: clamp(36px, 5vw, 55px);
+    line-height: 1.2;
+    color: #fff;
     font-weight: 400;
-    font-style: normal;
 }
 
-h1 span:last-of-type {
+.hero-section h1 span {
+    font-family: "Lora", serif;
     font-style: italic;
     color: #e4cf10;
 }
 
-.subtitle {
-    color: #aaa;
+.hero-subtitle {
+    max-width: 470px;
+    margin-top: 20px;
+    color: rgba(255, 255, 255, 0.7);
+    line-height: 1.8;
+    font-size: 15px;
 }
 
-.atlatszoHatter {
-    background-color: rgba(255, 255, 255, 0.3);
-    border-radius: 10px;
-    padding: 20px;
-    margin-top: 30px;
+.stats-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 16px;
+    padding: 25px 15px;
+    backdrop-filter: blur(10px);
 }
 
-.atlatszoHatter p {
-    font-size: 35px;
-    color: #ffffff;
-    margin-left: 50px;
+.stat-item {
     text-align: center;
+    color: white;
+    padding: 5px;
 }
 
+.stat-item+.stat-item {
+    border-left: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.stat-item h3 {
+    font-size: 32px;
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.stat-item span {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.7);
+}
 </style>

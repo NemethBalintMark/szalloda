@@ -109,7 +109,7 @@ const szabadSzobakSzama = computed(() => {
 </script>
 
 <template>
-    <section class="mt-5 mb-5">
+    <section class="mt-5" id="rooms">
         <div class="container">
             <p class="eyebrow">Áttekintés</p>
 
@@ -151,7 +151,8 @@ const szabadSzobakSzama = computed(() => {
                                 Csak szabad szobák
                             </label>
                         </div>
-                    </div>
+                    </form>
+
                 </div>
             </form>
 
@@ -269,6 +270,47 @@ form {
     border: 1px solid #ccc;
     padding: 30px 40px;
     border-radius: 20px;
+    background: #fff;
+}
+
+.filter-form label {
+    font-weight: 500;
+    color: #005300;
+    margin-bottom: 10px;
+}
+
+.filter-form .form-control,
+.filter-form .form-select {
+    min-height: 45px;
+    border-color: #dce4df;
+    border-radius: 8px;
+    font-size: 14px;
+    width: 100%;
+}
+
+.filter-form .form-control:focus,
+.filter-form .form-select:focus {
+    border-color: #379e7d;
+    box-shadow: 0 0 0 3px rgba(55, 158, 125, 0.12);
+}
+
+.filter-switch {
+    min-height: 45px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.filter-switch .form-check-input {
+    margin: 0;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.filter-switch .form-check-label {
+    margin: 0;
+    font-size: 14px;
+    white-space: nowrap;
 }
 
 .filter-container {
