@@ -30,7 +30,6 @@ foglalasInit()
 <template>
 
     <header class="main-header">
-        <!-- Navigáció -->
         <nav class="navbar navbar-expand-lg">
             <div class="container">
 
@@ -49,7 +48,7 @@ foglalasInit()
                     <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
 
                         <li class="nav-item">
-                            <a class="nav-link active" href="#">Szobák</a>
+                            <a class="nav-link active" href="#rooms">Szobák</a>
                         </li>
 
                         <li class="nav-item">

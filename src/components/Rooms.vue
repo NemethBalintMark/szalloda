@@ -3,7 +3,7 @@
 </script>
 
 <template>
-    <section class="mt-5">
+    <section class="mt-5" id="rooms">
         <div class="container">
             <p class="eyebrow">
                 Áttekintés

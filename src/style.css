@@ -10,9 +10,13 @@ body {
 }
 
 h2 {
-    font-family: "Lora", serif;
-    font-optical-sizing: auto;
-    font-weight: 600;
-    font-style: normal;
-    font-size: 45px;
+  font-family: "Lora", serif;
+  font-optical-sizing: auto;
+  font-weight: 600;
+  font-style: normal;
+  font-size: 45px;
+}
+
+body {
+  scroll-behavior: smooth;
 }
