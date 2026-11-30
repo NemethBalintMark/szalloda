@@ -22,13 +22,12 @@ const tavozas = ref('')
 const uzenet = ref('')
 const sikeres = ref(false)
 
-// Dátumok egységesítése
+
 const datumAtalakitas = (datum) => {
     if (!datum) return ''
     return datum.replaceAll('.', '-')
 }
 
-// Dátum ellenőrzése
 const ervenyesDatum = computed(() => {
     return (
         erkezes.value &&
@@ -37,7 +36,7 @@ const ervenyesDatum = computed(() => {
     )
 })
 
-// Szoba foglaltságának ellenőrzése
+
 const szobaFoglalt = (szoba) => {
     if (!ervenyesDatum.value) return false
 
@@ -64,7 +63,7 @@ const szobaFoglalt = (szoba) => {
     })
 }
 
-// Csak az adott időszakban szabad szobák
+
 const szabadSzobak = computed(() => {
     if (!ervenyesDatum.value) {
         return props.szobak
@@ -73,32 +72,29 @@ const szabadSzobak = computed(() => {
     return props.szobak.filter(szoba => !szobaFoglalt(szoba))
 })
 
-// Kiválasztott szoba
+
 const kivalasztottSzoba = computed(() => {
     return props.szobak.find(
         szoba => String(szoba.getSzobaszam()) === String(szobaszam.value)
     )
 })
 
-// Foglalás rögzítése
+
 const foglalas = () => {
     sikeres.value = false
     uzenet.value = ''
 
-    // Kötelező mezők
     if (!nev.value.trim() || !szobaszam.value ||
         !erkezes.value || !tavozas.value) {
         uzenet.value = 'Kérjük, töltsön ki minden mezőt!'
         return
     }
 
-    // Dátum ellenőrzése
     if (!ervenyesDatum.value) {
         uzenet.value = 'A távozás dátuma későbbi legyen az érkezésnél!'
         return
     }
 
-    // Vendégek száma
     const letszam = Number(vendegek.value)
 
     if (!Number.isInteger(letszam) || letszam < 1) {
@@ -111,26 +107,22 @@ const foglalas = () => {
         return
     }
 
-    // Férőhely ellenőrzése
     if (letszam > kivalasztottSzoba.value.getFerohely()) {
         uzenet.value = `A szoba maximum ${kivalasztottSzoba.value.getFerohely()} fő elhelyezésére alkalmas!`
         return
     }
 
-    // Újra ellenőrizzük a foglaltságot
     if (szobaFoglalt(kivalasztottSzoba.value)) {
         uzenet.value = 'Ez a szoba már foglalt a kiválasztott időszakban!'
         return
     }
 
-    // Egyedi azonosító
     const azonosito = props.foglalasok.length
         ? Math.max(...props.foglalasok.map(f =>
             Number(f.getFoglalasAzonosito()) || 0
         )) + 1
         : 1
 
-    // Új foglalás létrehozása
     const ujFoglalas = new Foglalas(
         azonosito,
         nev.value.trim(),
@@ -140,14 +132,11 @@ const foglalas = () => {
         letszam
     )
 
-    // Hozzáadás a közös reaktív tömbhöz
     props.foglalasok.push(ujFoglalas)
 
-    // Sikeres visszajelzés
     sikeres.value = true
     uzenet.value = 'A foglalás sikeresen rögzítve!'
 
-    // Űrlap alaphelyzetbe állítása
     nev.value = ''
     szobaszam.value = ''
     vendegek.value = 1

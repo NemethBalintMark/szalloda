@@ -11,7 +11,7 @@ const props = defineProps({
 
 const kereses = ref('')
 
-// Keresés vendégnév alapján
+
 const szurtFoglalasok = computed(() => {
     const keresettNev = kereses.value.trim().toLowerCase()
 
@@ -27,7 +27,7 @@ const szurtFoglalasok = computed(() => {
         })
 })
 
-// Dátum formázása
+
 const datumFormazas = (datum) => {
     if (!datum) return ''
 
