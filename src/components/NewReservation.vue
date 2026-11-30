@@ -3,7 +3,7 @@
 </script>
 
 <template>
-    <section class="mt-5">
+    <section class="mt-5" id="new">
         <div class="container">
             <div class="row">
                 <div class="col-lg-6">

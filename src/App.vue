@@ -54,11 +54,11 @@ foglalasInit()
                         </li>
 
                         <li class="nav-item">
-                            <a class="nav-link" href="#">Foglalások</a>
+                            <a class="nav-link" href="#res">Foglalások</a>
                         </li>
 
                         <li class="nav-item">
-                            <a class="btn booking-btn" href="#">
+                            <a class="btn booking-btn" href="#new">
                                 <i class="bi bi-plus-lg"></i>
                                 Új foglalás
                             </a>
