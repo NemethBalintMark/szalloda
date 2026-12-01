@@ -98,6 +98,12 @@ const szobaFoglalt = (szoba) => {
 
     return props.foglalasok.some(foglalas => {
         if (
+            String(foglalas.getSzobaszam()) !==
+            String(szoba.getSzobaszam())
+        ) {
+            return false
+        }
+        if (
             props.szerkesztendoFoglalas &&
             foglalas.getFoglalasAzonosito() ===
             props.szerkesztendoFoglalas.getFoglalasAzonosito()
