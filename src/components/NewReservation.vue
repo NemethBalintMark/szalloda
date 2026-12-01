@@ -22,6 +22,10 @@ const props = defineProps({
     kivalasztottTavozas: {
         type: String,
         default: ''
+    },
+    szerkesztendoFoglalas: {
+        type: Object,
+        default: null
     }
 })
 
@@ -32,6 +36,8 @@ const erkezes = ref('')
 const tavozas = ref('')
 const uzenet = ref('')
 const sikeres = ref(false)
+
+const emit = defineEmits(['szerkesztes-kesz'])
 
 
 watch(
@@ -56,6 +62,23 @@ watch(
     { immediate: true }
 )
 
+
+watch(
+    () => props.szerkesztendoFoglalas,
+    (foglalas) => {
+        if (!foglalas) return
+
+        nev.value = foglalas.getNev()
+        szobaszam.value = String(foglalas.getSzobaszam())
+        erkezes.value = foglalas.getErkezesDatuma().replaceAll('.', '-')
+        tavozas.value = foglalas.getTavozasDatuma().replaceAll('.', '-')
+        vendegek.value = foglalas.getVendegekSzama()
+
+        sikeres.value = false
+        uzenet.value = ''
+    }
+)
+
 const datumAtalakitas = (datum) => {
     if (!datum) return ''
     return datum.replaceAll('.', '-')
@@ -75,8 +98,9 @@ const szobaFoglalt = (szoba) => {
 
     return props.foglalasok.some(foglalas => {
         if (
-            String(foglalas.getSzobaszam()) !==
-            String(szoba.getSzobaszam())
+            props.szerkesztendoFoglalas &&
+            foglalas.getFoglalasAzonosito() ===
+            props.szerkesztendoFoglalas.getFoglalasAzonosito()
         ) {
             return false
         }
@@ -113,12 +137,17 @@ const kivalasztottSzoba = computed(() => {
 })
 
 
+
 const foglalas = () => {
     sikeres.value = false
     uzenet.value = ''
 
-    if (!nev.value.trim() || !szobaszam.value ||
-        !erkezes.value || !tavozas.value) {
+    if (
+        !nev.value.trim() ||
+        !szobaszam.value ||
+        !erkezes.value ||
+        !tavozas.value
+    ) {
         uzenet.value = 'Kérjük, töltsön ki minden mezőt!'
         return
     }
@@ -150,25 +179,56 @@ const foglalas = () => {
         return
     }
 
-    const azonosito = props.foglalasok.length
-        ? Math.max(...props.foglalasok.map(f =>
-            Number(f.getFoglalasAzonosito()) || 0
-        )) + 1
-        : 1
+    if (props.szerkesztendoFoglalas) {
+        const regiFoglalas = props.szerkesztendoFoglalas
 
-    const ujFoglalas = new Foglalas(
-        azonosito,
-        nev.value.trim(),
-        szobaszam.value,
-        erkezes.value.replaceAll('-', '.'),
-        tavozas.value.replaceAll('-', '.'),
-        letszam
-    )
+        const index = props.foglalasok.findIndex(
+            f => f.getFoglalasAzonosito() ===
+                regiFoglalas.getFoglalasAzonosito()
+        )
 
-    props.foglalasok.push(ujFoglalas)
+        if (index === -1) {
+            uzenet.value = 'A foglalás nem található!'
+            return
+        }
+
+        const modositottFoglalas = new Foglalas(
+            regiFoglalas.getFoglalasAzonosito(),
+            nev.value.trim(),
+            szobaszam.value,
+            erkezes.value.replaceAll('-', '.'),
+            tavozas.value.replaceAll('-', '.'),
+            letszam
+        )
+
+        props.foglalasok.splice(index, 1, modositottFoglalas)
+
+        emit('szerkesztes-kesz')
+
+        uzenet.value = 'A foglalás sikeresen módosítva!'
+
+    } else {
+        const azonosito = props.foglalasok.length
+            ? Math.max(...props.foglalasok.map(f =>
+                Number(f.getFoglalasAzonosito()) || 0
+            )) + 1
+            : 1
+
+        const ujFoglalas = new Foglalas(
+            azonosito,
+            nev.value.trim(),
+            szobaszam.value,
+            erkezes.value.replaceAll('-', '.'),
+            tavozas.value.replaceAll('-', '.'),
+            letszam
+        )
+
+        props.foglalasok.push(ujFoglalas)
+
+        uzenet.value = 'A foglalás sikeresen rögzítve!'
+    }
 
     sikeres.value = true
-    uzenet.value = 'A foglalás sikeresen rögzítve!'
 
     nev.value = ''
     szobaszam.value = ''
@@ -176,6 +236,7 @@ const foglalas = () => {
     erkezes.value = ''
     tavozas.value = ''
 }
+
 </script>
 
 <template>
@@ -282,7 +343,7 @@ const foglalas = () => {
 
                             <button type="submit" class="booking-submit mt-4">
                                 <i class="bi bi-check-lg"></i>
-                                Foglalás rögzítése
+                                {{ szerkesztendoFoglalas ? 'Módosítás mentése' : 'Foglalás rögzítése' }}
                             </button>
 
                         </form>

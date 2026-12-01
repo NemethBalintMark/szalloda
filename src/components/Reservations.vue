@@ -1,4 +1,3 @@
-
 <script setup>
 import { ref, computed } from 'vue'
 
@@ -6,8 +5,14 @@ const props = defineProps({
     foglalasok: {
         type: Array,
         required: true
+    },
+    szobak: {
+        type: Array,
+        required: true
     }
 })
+
+const emit = defineEmits(['szerkesztes'])
 
 const kereses = ref('')
 
@@ -35,6 +40,22 @@ const datumFormazas = (datum) => {
 
     return `${ev}. ${Number(honap)}. ${Number(nap)}.`
 }
+
+const torles = (foglalas) => {
+    const megerosites = confirm(
+        `Biztosan törölni szeretné ${foglalas.getNev()} foglalását?`
+    )
+
+    if (!megerosites) return
+
+    const index = props.foglalasok.findIndex(
+        f => f.getFoglalasAzonosito() === foglalas.getFoglalasAzonosito()
+    )
+
+    if (index !== -1) {
+        props.foglalasok.splice(index, 1)
+    }
+}
 </script>
 
 <template>
@@ -54,12 +75,8 @@ const datumFormazas = (datum) => {
                     <div class="position-relative">
                         <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
 
-                        <input
-                            v-model="kereses"
-                            type="text"
-                            class="form-control ps-5 py-2"
-                            placeholder="Keresés vendégnév alapján..."
-                        >
+                        <input v-model="kereses" type="text" class="form-control ps-5 py-2"
+                            placeholder="Keresés vendégnév alapján...">
                     </div>
                 </div>
             </div>
@@ -74,14 +91,12 @@ const datumFormazas = (datum) => {
                                 <th>Szoba</th>
                                 <th>Időszak</th>
                                 <th>Fő</th>
+                                <th class="text-end pe-4">Műveletek</th>
                             </tr>
                         </thead>
 
                         <tbody>
-                            <tr
-                                v-for="foglalas in szurtFoglalasok"
-                                :key="foglalas.getFoglalasAzonosito()"
-                            >
+                            <tr v-for="foglalas in szurtFoglalasok" :key="foglalas.getFoglalasAzonosito()">
                                 <td class="ps-4 fw-bold id-col">
                                     #{{ foglalas.getFoglalasAzonosito() }}
                                 </td>
@@ -108,6 +123,18 @@ const datumFormazas = (datum) => {
 
                                 <td class="text-dark">
                                     {{ foglalas.getVendegekSzama() }}
+                                </td>
+                                <td class="text-end pe-4">
+                                    <button class="btn btn-sm btn-outline-success me-2"
+                                        @click="emit('szerkesztes', foglalas)">
+                                        <i class="bi bi-pencil"></i>
+                                        Szerkesztés
+                                    </button>
+
+                                    <button class="btn btn-sm btn-outline-danger" @click="torles(foglalas)">
+                                        <i class="bi bi-trash"></i>
+                                        Törlés
+                                    </button>
                                 </td>
                             </tr>
 

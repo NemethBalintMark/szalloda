@@ -14,6 +14,14 @@ const kivalasztottSzoba = ref('')
 const kivalasztottErkezes = ref('')
 const kivalasztottTavozas = ref('')
 const szabadSzobakSzama = ref(0)
+const szerkesztendoFoglalas = ref(null)
+
+const szerkesztes = (foglalas) => {
+    szerkesztendoFoglalas.value = foglalas
+    document.getElementById('new').scrollIntoView({
+        behavior: 'smooth'
+    })
+}
 
 
 const init = () => {
@@ -141,8 +149,9 @@ foglalasInit()
             }" />
 
         <NewReservation :szobak="szobak" :foglalasok="foglalasok" :kivalasztott-szoba="kivalasztottSzoba"
-            :kivalasztott-erkezes="kivalasztottErkezes" :kivalasztott-tavozas="kivalasztottTavozas" />
-        <Reservations :foglalasok="foglalasok" />
+            :kivalasztott-erkezes="kivalasztottErkezes" :kivalasztott-tavozas="kivalasztottTavozas"
+            :szerkesztendo-foglalas="szerkesztendoFoglalas" @szerkesztes-kesz="szerkesztendoFoglalas = null" />
+        <Reservations :foglalasok="foglalasok" :szobak="szobak" @szerkesztes="szerkesztes" />
     </main>
     <footer class="py-3 mt-5">
         <div class="container d-flex justify-content-between pt-3">
