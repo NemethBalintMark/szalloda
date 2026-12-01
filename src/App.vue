@@ -29,17 +29,6 @@ const foglalasInit = () => {
     }
 }
 
-const datumTisztitas = (datum) => {
-    if (!datum) return ''
-    return String(datum)
-        .replaceAll(' ', '')
-        .replace(/\.$/, '')
-        .replaceAll('.', '-')
-}
-
-
-const maiDatum = new Date().toLocaleDateString('sv-SE')
-
 
 init()
 foglalasInit()
