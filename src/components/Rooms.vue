@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 
 const props = defineProps({
     szobak: {
@@ -12,7 +12,11 @@ const props = defineProps({
     }
 })
 
-const emit = defineEmits(['szoba-kivalasztva'])
+
+const emit = defineEmits([
+    'szoba-kivalasztva',
+    'szabad-szobak-valtozas'
+])
 
 const erkezes = ref('')
 const tavozas = ref('')
@@ -108,6 +112,14 @@ const szabadSzobakSzama = computed(() => {
         return !szobaFoglalt(szoba)
     }).length
 })
+
+watch(
+    szabadSzobakSzama,
+    (ujErtek) => {
+        emit('szabad-szobak-valtozas', ujErtek)
+    },
+    { immediate: true }
+)
 
 </script>
 

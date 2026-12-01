@@ -13,6 +13,7 @@ const foglalasok = ref([])
 const kivalasztottSzoba = ref('')
 const kivalasztottErkezes = ref('')
 const kivalasztottTavozas = ref('')
+const szabadSzobakSzama = ref(0)
 
 
 const init = () => {
@@ -39,23 +40,6 @@ const datumTisztitas = (datum) => {
 
 const maiDatum = new Date().toLocaleDateString('sv-SE')
 
-const szabadSzobakSzama = computed(() => {
-    return szobak.value.filter(szoba => {
-        return !foglalasok.value.some(foglalas => {
-            if (
-                String(foglalas.getSzobaszam()) !==
-                String(szoba.getSzobaszam())
-            ) {
-                return false
-            }
-
-            const erkezes = datumTisztitas(foglalas.getErkezesDatuma())
-            const tavozas = datumTisztitas(foglalas.getTavozasDatuma())
-
-            return maiDatum >= erkezes && maiDatum < tavozas
-        })
-    }).length
-})
 
 init()
 foglalasInit()
@@ -149,11 +133,12 @@ foglalasInit()
     </header>
 
     <main>
-        <Rooms :szobak="szobak" :foglalasok="foglalasok" @szoba-kivalasztva="(adatok) => {
-            kivalasztottSzoba = adatok.szobaszam
-            kivalasztottErkezes = adatok.erkezes
-            kivalasztottTavozas = adatok.tavozas
-        }" />
+        <Rooms :szobak="szobak" :foglalasok="foglalasok" @szabad-szobak-valtozas="szabadSzobakSzama = $event"
+            @szoba-kivalasztva="(adatok) => {
+                kivalasztottSzoba = adatok.szobaszam
+                kivalasztottErkezes = adatok.erkezes
+                kivalasztottTavozas = adatok.tavozas
+            }" />
 
         <NewReservation :szobak="szobak" :foglalasok="foglalasok" :kivalasztott-szoba="kivalasztottSzoba"
             :kivalasztott-erkezes="kivalasztottErkezes" :kivalasztott-tavozas="kivalasztottTavozas" />
