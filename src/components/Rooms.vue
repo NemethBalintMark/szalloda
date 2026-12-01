@@ -12,6 +12,8 @@ const props = defineProps({
     }
 })
 
+const emit = defineEmits(['szoba-kivalasztva'])
+
 const erkezes = ref('')
 const tavozas = ref('')
 const szobatipus = ref('Mindegyik')
@@ -153,7 +155,7 @@ const szabadSzobakSzama = computed(() => {
                             </label>
                         </div>
                     </div>
-                   
+
 
                 </div>
             </form>
@@ -167,7 +169,8 @@ const szabadSzobakSzama = computed(() => {
             </div>
 
 
-            <div v-if="erkezes && tavozas && !ervenyesIdoszak" class="alert alert-warning mt-4"> A távozás dátumának későbbinek kell lennie az érkezés dátumánál! </div>
+            <div v-if="erkezes && tavozas && !ervenyesIdoszak" class="alert alert-warning mt-4"> A távozás dátumának
+                későbbinek kell lennie az érkezés dátumánál! </div>
 
 
             <div class="row mt-4 g-4">
@@ -229,15 +232,19 @@ const szabadSzobakSzama = computed(() => {
                                 }} Ft / éj </span>
                         </div>
 
-                        <a class="room-button" :disabled="!ervenyesIdoszak || szobaFoglalt(szoba)" href="#new">
+                        <a class="room-button" :href="ervenyesIdoszak && !szobaFoglalt(szoba) ? '#new' : undefined"
+                            @click="emit('szoba-kivalasztva', {
+                                szobaszam: String(szoba.getSzobaszam()),
+                                erkezes: erkezes,
+                                tavozas: tavozas
+                            })">
                             {{
                                 !ervenyesIdoszak
                                     ? 'Válasszon időszakot'
                                     : szobaFoglalt(szoba)
                                         ? 'Jelenleg foglalt'
-                                        : 'Szoba foglalása'
+                            : 'Szoba foglalása'
                             }}
-
                         </a>
                     </div>
                 </div>

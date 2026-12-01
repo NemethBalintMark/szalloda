@@ -1,6 +1,5 @@
-
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import Foglalas from '../classes/Foglalas.js'
 
 const props = defineProps({
@@ -11,6 +10,18 @@ const props = defineProps({
     foglalasok: {
         type: Array,
         required: true
+    },
+    kivalasztottSzoba: {
+        type: String,
+        default: ''
+    },
+    kivalasztottErkezes: {
+        type: String,
+        default: ''
+    },
+    kivalasztottTavozas: {
+        type: String,
+        default: ''
     }
 })
 
@@ -22,6 +33,28 @@ const tavozas = ref('')
 const uzenet = ref('')
 const sikeres = ref(false)
 
+
+watch(
+    () => [
+        props.kivalasztottSzoba,
+        props.kivalasztottErkezes,
+        props.kivalasztottTavozas
+    ],
+    ([ujSzoba, ujErkezes, ujTavozas]) => {
+        if (ujSzoba) {
+            szobaszam.value = String(ujSzoba)
+        }
+
+        if (ujErkezes) {
+            erkezes.value = ujErkezes
+        }
+
+        if (ujTavozas) {
+            tavozas.value = ujTavozas
+        }
+    },
+    { immediate: true }
+)
 
 const datumAtalakitas = (datum) => {
     if (!datum) return ''
@@ -188,13 +221,8 @@ const foglalas = () => {
                                         <i class="bi bi-person"></i>
                                     </span>
 
-                                    <input
-                                        v-model="nev"
-                                        type="text"
-                                        class="form-control"
-                                        placeholder="pl. Kiss Júlia"
-                                        required
-                                    >
+                                    <input v-model="nev" type="text" class="form-control" placeholder="pl. Kiss Júlia"
+                                        required>
                                 </div>
                             </div>
 
@@ -203,27 +231,19 @@ const foglalas = () => {
                                 <div class="col-12 col-md-7">
                                     <label class="form-label">Szoba</label>
 
-                                    <select
-                                        v-model="szobaszam"
-                                        class="form-select"
-                                        required
-                                    >
+                                    <select v-model="szobaszam" class="form-select" required>
                                         <option value="" disabled>
                                             Válasszon szobát
                                         </option>
 
-                                        <option
-                                            v-for="szoba in szabadSzobak"
-                                            :key="szoba.getSzobaszam()"
-                                            :value="String(szoba.getSzobaszam())"
-                                        >
+                                        <option v-for="szoba in szabadSzobak" :key="szoba.getSzobaszam()"
+                                            :value="String(szoba.getSzobaszam())">
                                             {{ szoba.getSzobaszam() }}. szoba -
                                             {{ szoba.getSzobatipus() }}
                                         </option>
                                     </select>
 
-                                    <small v-if="ervenyesDatum && szabadSzobak.length === 0"
-                                        class="text-danger">
+                                    <small v-if="ervenyesDatum && szabadSzobak.length === 0" class="text-danger">
                                         Nincs szabad szoba erre az időszakra.
                                     </small>
                                 </div>
@@ -231,14 +251,8 @@ const foglalas = () => {
                                 <div class="col-12 col-md-5">
                                     <label class="form-label">Vendégek</label>
 
-                                    <input
-                                        v-model.number="vendegek"
-                                        type="number"
-                                        class="form-control"
-                                        min="1"
-                                        :max="kivalasztottSzoba?.getFerohely() || undefined"
-                                        required
-                                    >
+                                    <input v-model.number="vendegek" type="number" class="form-control" min="1"
+                                        :max="kivalasztottSzoba?.getFerohely() || undefined" required>
 
                                     <small v-if="kivalasztottSzoba">
                                         Maximum {{ kivalasztottSzoba.getFerohely() }} fő
@@ -248,41 +262,25 @@ const foglalas = () => {
                                 <div class="col-12 col-md-6">
                                     <label class="form-label">Érkezés</label>
 
-                                    <input
-                                        v-model="erkezes"
-                                        type="date"
-                                        class="form-control"
-                                        :max="tavozas || undefined"
-                                        required
-                                    >
+                                    <input v-model="erkezes" type="date" class="form-control"
+                                        :max="tavozas || undefined" required>
                                 </div>
 
                                 <div class="col-12 col-md-6">
                                     <label class="form-label">Távozás</label>
 
-                                    <input
-                                        v-model="tavozas"
-                                        type="date"
-                                        class="form-control"
-                                        :min="erkezes || undefined"
-                                        required
-                                    >
+                                    <input v-model="tavozas" type="date" class="form-control"
+                                        :min="erkezes || undefined" required>
                                 </div>
 
                             </div>
 
-                            <div
-                                v-if="uzenet"
-                                class="alert mt-4 mb-0"
-                                :class="sikeres ? 'alert-success' : 'alert-danger'"
-                            >
+                            <div v-if="uzenet" class="alert mt-4 mb-0"
+                                :class="sikeres ? 'alert-success' : 'alert-danger'">
                                 {{ uzenet }}
                             </div>
 
-                            <button
-                                type="submit"
-                                class="booking-submit mt-4"
-                            >
+                            <button type="submit" class="booking-submit mt-4">
                                 <i class="bi bi-check-lg"></i>
                                 Foglalás rögzítése
                             </button>

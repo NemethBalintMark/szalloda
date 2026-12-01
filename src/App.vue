@@ -10,6 +10,9 @@ import Reservations from './components/Reservations.vue';
 
 const szobak = ref([])
 const foglalasok = ref([])
+const kivalasztottSzoba = ref('')
+const kivalasztottErkezes = ref('')
+const kivalasztottTavozas = ref('')
 
 
 const init = () => {
@@ -20,7 +23,7 @@ const init = () => {
 
 const foglalasInit = () => {
     for (let i = 0; i < FoglalasData.length; i++) {
-        foglalasok.value.push(new Foglalas(100+i, FoglalasData[i].nev, FoglalasData[i].szobaszam, FoglalasData[i].erkezesDatuma, FoglalasData[i].tavozasDatuma, FoglalasData[i].vendegekSzama))
+        foglalasok.value.push(new Foglalas(100 + i, FoglalasData[i].nev, FoglalasData[i].szobaszam, FoglalasData[i].erkezesDatuma, FoglalasData[i].tavozasDatuma, FoglalasData[i].vendegekSzama))
 
     }
 }
@@ -146,8 +149,14 @@ foglalasInit()
     </header>
 
     <main>
-        <Rooms :szobak="szobak" :foglalasok="foglalasok" />
-        <NewReservation :szobak="szobak" :foglalasok="foglalasok" />
+        <Rooms :szobak="szobak" :foglalasok="foglalasok" @szoba-kivalasztva="(adatok) => {
+            kivalasztottSzoba = adatok.szobaszam
+            kivalasztottErkezes = adatok.erkezes
+            kivalasztottTavozas = adatok.tavozas
+        }" />
+
+        <NewReservation :szobak="szobak" :foglalasok="foglalasok" :kivalasztott-szoba="kivalasztottSzoba"
+            :kivalasztott-erkezes="kivalasztottErkezes" :kivalasztott-tavozas="kivalasztottTavozas" />
         <Reservations :foglalasok="foglalasok" />
     </main>
     <footer class="py-3 mt-5">
@@ -163,7 +172,8 @@ footer {
     color: #9c9b9b;
 }
 
-.main-header, footer {
+.main-header,
+footer {
     background: #005300;
 }
 
